@@ -1,6 +1,6 @@
 {
   "id": "claude-tools",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "name": "Claude Code + Bun + Python",
   "description": "Installs the native Claude Code binary, Bun, Python, and opus/fable/agents wrapper commands.",
   "documentationURL": "https://github.com/rynz/devcontainer-features/tree/main/src/claude-tools",
@@ -25,6 +25,10 @@
       "default": true,
       "description": "Install python3, pip, venv and the python alias via apt"
     }
+  },
+  "containerEnv": {
+    "BUN_INSTALL_BIN": "/usr/local/share/bun/bin",
+    "PATH": "/usr/local/share/bun/bin:${PATH}"
   },
   "installsAfter": ["ghcr.io/devcontainers/features/common-utils"]
 }
