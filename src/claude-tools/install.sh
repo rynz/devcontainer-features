@@ -32,6 +32,17 @@ if [ "$INSTALLBUN" = "true" ]; then
   chmod 755 /usr/local/bin/bun
 fi
 
+# Where `bun add -g` links binaries. Must match BUN_INSTALL_BIN / PATH in containerEnv
+# (devcontainer-feature.json). Bun defaults to ~/.bun/bin, which is not on PATH because bun
+# itself lives in /usr/local/bin, so it warns "add the global bin folder to $PATH".
+# Created even when installBun=false: containerEnv is static, so a bun installed some other
+# way is still pointed here. Writable through the group rather than the owner, because the
+# remote user's UID/GID can be remapped at container start (updateRemoteUserUID).
+BUN_GLOBAL_BIN=/usr/local/share/bun/bin
+getent group bun >/dev/null || groupadd -r bun
+usermod -aG bun "$USERNAME"
+install -d -o "$USERNAME" -g bun -m 2775 "$(dirname "$BUN_GLOBAL_BIN")" "$BUN_GLOBAL_BIN"
+
 echo "==> Installing claude ($CLAUDEVERSION) for $USERNAME"
 # Installed per-user so Claude's built-in auto-updater keeps working:
 # binaries live in ~/.local/share/claude/versions, ~/.local/bin/claude is a symlink.
